@@ -74,6 +74,25 @@ jobs:
         run: |
           ./gradlew testDebugUnitTest assembleRelease
 
+      - name: Audit release APKs for forbidden permissions (zero INTERNET policy)
+        run: |
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          for apk in plugins/*/build/outputs/apk/release/*.apk; do
+            echo "Auditing $apk"
+            if "$AAPT2" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
+              echo "::error::Plugin APK $apk unexpectedly declares INTERNET permission!"
+              exit 1
+            fi
+          done
+
+      - name: Extract changelog from tag
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          rm -f changelog.md
+          git tag -l --format='%(contents)' "$TAG" \
+            | sed '/-----BEGIN PGP SIGNATURE-----/,$d' \
+            | sed 's/\\n/\n/g' > changelog.md || true
+
       - name: Collect APKs and generate repository index.json
         run: |
           mkdir -p dist/apks
@@ -84,12 +103,15 @@ jobs:
               cp "$apk" "dist/apks/indexrecord-plugin-${name}-${{ steps.meta.outputs.version_name }}.apk"
             fi
           done
+          CHANGELOG_TEXT=$(cat changelog.md 2>/dev/null || true)
           python3 scripts/generate_repo_index.py \
             --apk-dir dist/apks \
             --download-base-url "https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}" \
+            --icon-base-url "https://raw.githubusercontent.com/${{ github.repository }}/main/icons" \
             --version-name "${{ steps.meta.outputs.version_name }}" \
             --version-code "${{ steps.meta.outputs.version_code }}" \
             --signing-cert-sha256 "${{ steps.sign.outputs.cert_sha256 }}" \
+            --changelog "${CHANGELOG_TEXT}" \
             --output dist/index.json
 
       - name: Publish GitHub Release
@@ -97,6 +119,7 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: "Index Record Plugins ${{ steps.meta.outputs.tag }}"
+          body_path: changelog.md
           generate_release_notes: true
           files: |
             dist/apks/*.apk

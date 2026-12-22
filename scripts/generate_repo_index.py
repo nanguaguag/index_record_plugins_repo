@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--version-name", required=True)
     parser.add_argument("--version-code", type=int, required=True)
     parser.add_argument("--signing-cert-sha256", default="")
-    parser.add_argument("--icon-base-url", default="https://raw.githubusercontent.com/zimya/index_record_plugins/main/icons")
+    parser.add_argument("--icon-base-url", default="https://raw.githubusercontent.com/nanguaguag/index_record_plugins_repo/main/icons")
     parser.add_argument("--changelog", default="")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()

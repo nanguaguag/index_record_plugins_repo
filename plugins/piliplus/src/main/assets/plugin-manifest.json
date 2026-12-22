@@ -8,7 +8,7 @@
   },
   "description": "通过 arm64 原生 TLS 桥接记录 PiliPlus 视频详情与评论",
   "author": "melonhu",
-  "homepage": "https://github.com/zimya/index_record_plugins",
+  "homepage": "https://github.com/nanguaguag/index_record_plugins_repo",
   "minHostVersionCode": 1,
   "protocolVersion": 1,
   "capabilities": {

@@ -8,7 +8,7 @@
   },
   "description": "自动记录豆瓣条目、书影音长评、短评、日记、小组话题、广播与评论",
   "author": "melonhu",
-  "homepage": "https://github.com/zimya/index_record_plugins",
+  "homepage": "https://github.com/nanguaguag/index_record_plugins_repo",
   "minHostVersionCode": 1,
   "protocolVersion": 1,
   "capabilities": {
