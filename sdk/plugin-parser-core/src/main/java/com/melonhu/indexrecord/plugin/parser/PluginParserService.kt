@@ -101,6 +101,39 @@ abstract class PluginParserService : Service() {
         }
     }
 
+    /**
+     * Pure-JDK-signature entrypoint (String + Map<String, ByteArray> -> String) enabling
+     * isolated PathClassLoader invocation inside the host app on ROMs (MIUI/HyperOS/ColorOS)
+     * whose WakePathChecker blocks cross-app bindService() without manual AutoStart permission.
+     */
+    fun invokeParseBatchInProcess(requestJson: String, payloads: Map<String, ByteArray>): String {
+        val reqDto = gson.fromJson(requestJson, PluginParseBatchRequestDto::class.java)
+            ?: PluginParseBatchRequestDto()
+        val items = reqDto.items.map { wire ->
+            val bytes = when {
+                !wire.pfdKey.isNullOrEmpty() -> payloads[wire.pfdKey] ?: ByteArray(0)
+                !wire.inlinePayloadBase64.isNullOrEmpty() -> Base64.getDecoder().decode(wire.inlinePayloadBase64)
+                else -> ByteArray(0)
+            }
+            RawCaptureItem(
+                rawId = wire.rawId,
+                url = wire.url,
+                cleanUrl = wire.cleanUrl.ifBlank { wire.url.substringBefore("?") },
+                hostApp = wire.hostApp,
+                contentType = wire.contentType,
+                timestamp = wire.timestamp,
+                payloadBytes = bytes
+            )
+        }
+        val results = parseBatchItems(items, ParseContext(reqDto.pluginId, reqDto.settings))
+        return gson.toJson(
+            PluginParseBatchResponseDto(
+                protocolVersion = PluginProtocol.PROTOCOL_VERSION,
+                results = results
+            )
+        )
+    }
+
     private fun enforceHostCaller() {
         val uid = Binder.getCallingUid()
         if (uid == Process.myUid()) return
