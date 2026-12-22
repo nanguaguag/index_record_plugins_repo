@@ -13,8 +13,7 @@
 
         <service
             android:name=".BilibiliParserService"
-            android:exported="true"
-            android:process=":parser">
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.melonhu.indexrecord.action.PLUGIN_SERVICE" />
             </intent-filter>

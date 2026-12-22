@@ -87,6 +87,8 @@ public final class HookContext {
                             }
                         }
                         client.registerReceiver();
+                        final String fwName = resolveFrameworkName();
+                        executor.submit(() -> client.reportHeartbeat(fwName));
                         executor.submit(client::sync);
                     }
                 }
@@ -95,5 +97,13 @@ public final class HookContext {
         } catch (Throwable t) {
             log("Failed to hook Application.attach", t);
         }
+    }
+
+    private String resolveFrameworkName() {
+        try {
+            String name = xposed.getFrameworkName();
+            if (name != null && !name.trim().isEmpty()) return name.trim();
+        } catch (Throwable ignored) {}
+        return "LSPosed";
     }
 }

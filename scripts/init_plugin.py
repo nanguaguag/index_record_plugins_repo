@@ -77,8 +77,7 @@ dependencies {{
         android:description="@string/plugin_description">
         <service
             android:name=".{pascal}ParserService"
-            android:exported="true"
-            android:process=":parser">
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.melonhu.indexrecord.action.PLUGIN_SERVICE" />
             </intent-filter>

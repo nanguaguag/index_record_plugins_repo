@@ -45,6 +45,10 @@ public final class HookCaptureClient {
     private static final Uri RAW_DATA = Uri.parse(
         "content://com.melonhu.indexrecord.provider/raw_data"
     );
+    private static final Uri HEARTBEAT_URI = Uri.parse(
+        "content://com.melonhu.indexrecord.provider/heartbeat"
+    );
+    public static final String HOOK_ACTIVE_MARKER = ".hook_active";
 
     public interface Preparation {
         void run() throws Exception;
@@ -97,6 +101,34 @@ public final class HookCaptureClient {
 
     public String getPluginId() {
         return pluginId;
+    }
+
+    /**
+     * Records a lightweight active-hook heartbeat both locally (`.hook_active` inside the
+     * plugin's isolated queue dir, readable by Root mode) and via ContentProvider (when the
+     * host app is reachable without Root). Never throws.
+     */
+    public void reportHeartbeat(String frameworkName) {
+        long now = System.currentTimeMillis();
+        String fw = (frameworkName == null || frameworkName.trim().isEmpty()) ? "LSPosed" : frameworkName.trim();
+        try {
+            if (!queueDirectory.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                queueDirectory.mkdirs();
+            }
+            File marker = new File(queueDirectory, HOOK_ACTIVE_MARKER);
+            String body = now + "\n" + fw + "\n";
+            Files.write(marker.toPath(), body.getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {}
+
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put("pluginId", pluginId);
+            cv.put("hostApp", context.getPackageName());
+            cv.put("timestamp", now);
+            cv.put("frameworkName", fw);
+            context.getContentResolver().insert(HEARTBEAT_URI, cv);
+        } catch (Throwable ignored) {}
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")

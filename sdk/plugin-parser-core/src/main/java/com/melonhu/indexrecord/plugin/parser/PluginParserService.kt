@@ -23,6 +23,8 @@ import java.io.FileInputStream
 import java.nio.charset.StandardCharsets
 import java.util.Base64
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class RawCaptureItem(
@@ -48,6 +50,7 @@ data class ParseContext(
  */
 object PluginXposedMonitor {
     private val initialized = AtomicBoolean(false)
+    private val firstBindLatch = CountDownLatch(1)
 
     @Volatile
     var boundService: XposedService? = null
@@ -59,13 +62,27 @@ object PluginXposedMonitor {
             XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
                 override fun onServiceBind(service: XposedService) {
                     boundService = service
+                    firstBindLatch.countDown()
                 }
 
                 override fun onServiceDied(service: XposedService) {
                     if (boundService === service) boundService = null
                 }
             })
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+            firstBindLatch.countDown()
+        }
+    }
+
+    fun awaitService(timeoutMs: Long = 450L): XposedService? {
+        init()
+        boundService?.let { return it }
+        try {
+            firstBindLatch.await(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+        return boundService
     }
 }
 
@@ -146,7 +163,7 @@ abstract class PluginParserService : Service() {
     private val binder = object : IPluginParserService.Stub() {
         override fun getRuntimeStatus(): Bundle {
             enforceHostCaller()
-            val svc = PluginXposedMonitor.boundService
+            val svc = PluginXposedMonitor.awaitService(450L)
             return Bundle().apply {
                 if (svc != null) {
                     putBoolean(PluginProtocol.KEY_LSPOSED_ACTIVE, true)
