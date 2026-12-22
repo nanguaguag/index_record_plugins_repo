@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.weibo",
+  "name": "微博采集插件",
+  "nameI18n": {
+    "zh": "微博采集插件",
+    "en": "Weibo Collector"
+  },
+  "description": "自动记录微博 / 微博国际版的博文、超话与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "weibo",
+      "displayName": "微博",
+      "displayNameI18n": {
+        "zh": "微博",
+        "en": "Weibo"
+      },
+      "brandColor": "#E96B10",
+      "defaultPackage": "com.sina.weibo",
+      "targetPackages": [
+        {
+          "packageName": "com.sina.weibo",
+          "label": "微博"
+        },
+        {
+          "packageName": "com.weico.international",
+          "label": "微博国际版"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "status",
+          "label": "微博",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "sinaimg.cn",
+          "upgradeHttps": false,
+          "headers": {
+            "Referer": "https://weibo.com/"
+          }
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "record_mode",
+      "type": "ENUM",
+      "title": "记录模式",
+      "description": "阅读模式仅记录点进详情的微博；推送模式记录信息流微博",
+      "defaultValue": "READ",
+      "options": [
+        {
+          "value": "READ",
+          "label": "仅记录阅读（推荐）"
+        },
+        {
+          "value": "PUSH",
+          "label": "记录推送流"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.reddit",
+  "name": "Reddit 采集插件",
+  "nameI18n": {
+    "zh": "Reddit 采集插件",
+    "en": "Reddit Collector"
+  },
+  "description": "自动记录 Reddit 帖子与回复，内置广告过滤与阅读模式支持",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "reddit",
+      "displayName": "Reddit",
+      "displayNameI18n": {
+        "zh": "Reddit",
+        "en": "Reddit"
+      },
+      "brandColor": "#FF4500",
+      "defaultPackage": "com.reddit.frontpage",
+      "targetPackages": [
+        {
+          "packageName": "com.reddit.frontpage",
+          "label": "Reddit"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "post",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "回复",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "record_mode",
+      "type": "ENUM",
+      "title": "记录模式",
+      "description": "阅读模式仅在打开帖子详情时记录阅读历史；推送模式逐条记录",
+      "defaultValue": "READ",
+      "options": [
+        {
+          "value": "READ",
+          "label": "仅记录阅读（推荐）"
+        },
+        {
+          "value": "PUSH",
+          "label": "记录推送流"
+        }
+      ]
+    }
+  ]
+}

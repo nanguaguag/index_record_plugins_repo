@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.coolapk",
+  "name": "酷安采集插件",
+  "nameI18n": {
+    "zh": "酷安采集插件",
+    "en": "Coolapk Collector"
+  },
+  "description": "自动记录酷安动态、点评、图文、问答与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "coolapk",
+      "displayName": "酷安",
+      "displayNameI18n": {
+        "zh": "酷安",
+        "en": "Coolapk"
+      },
+      "brandColor": "#0FB066",
+      "defaultPackage": "com.coolapk.market",
+      "targetPackages": [
+        {
+          "packageName": "com.coolapk.market",
+          "label": "酷安"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "feed",
+          "label": "动态",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "rating",
+          "label": "点评",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "feedArticle",
+          "label": "图文",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "question",
+          "label": "问题",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "qa_question"
+        },
+        {
+          "type": "answer",
+          "label": "回答",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "coolapk.com",
+          "upgradeHttps": false,
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.6723.107 Mobile Safari/537.36 #CoolMarket#14.5.3"
+          }
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

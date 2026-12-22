@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.threads",
+  "name": "Threads 采集插件",
+  "nameI18n": {
+    "zh": "Threads 采集插件",
+    "en": "Threads Collector"
+  },
+  "description": "自动记录 Threads 主帖与回复，支持阅读/推送模式切换",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "threads",
+      "displayName": "Threads",
+      "displayNameI18n": {
+        "zh": "Threads",
+        "en": "Threads"
+      },
+      "brandColor": "#111111",
+      "defaultPackage": "com.instagram.barcelona",
+      "targetPackages": [
+        {
+          "packageName": "com.instagram.barcelona",
+          "label": "Threads"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "thread",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "回复",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "record_mode",
+      "type": "ENUM",
+      "title": "记录模式",
+      "description": "阅读模式仅记录详情与回复；推送模式记录首页信息流",
+      "defaultValue": "READ",
+      "options": [
+        {
+          "value": "READ",
+          "label": "仅记录阅读（推荐）"
+        },
+        {
+          "value": "PUSH",
+          "label": "记录推送流"
+        }
+      ]
+    }
+  ]
+}

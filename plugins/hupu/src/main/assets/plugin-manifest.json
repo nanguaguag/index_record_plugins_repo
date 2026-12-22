@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.hupu",
+  "name": "虎扑采集插件",
+  "nameI18n": {
+    "zh": "虎扑采集插件",
+    "en": "Hupu Collector"
+  },
+  "description": "自动记录虎扑帖子与亮评回复",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "hupu",
+      "displayName": "虎扑",
+      "displayNameI18n": {
+        "zh": "虎扑",
+        "en": "Hupu"
+      },
+      "brandColor": "#C60100",
+      "defaultPackage": "com.hupu.games",
+      "targetPackages": [
+        {
+          "packageName": "com.hupu.games",
+          "label": "虎扑"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "post",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "回复",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.x",
+  "name": "X (Twitter) 采集插件",
+  "nameI18n": {
+    "zh": "X (Twitter) 采集插件",
+    "en": "X (Twitter) Collector"
+  },
+  "description": "自动记录 X / Twitter 的推文与回复，支持阅读/推送模式切换",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "twitter",
+      "displayName": "X",
+      "displayNameI18n": {
+        "zh": "X",
+        "en": "X"
+      },
+      "brandColor": "#111111",
+      "defaultPackage": "com.twitter.android",
+      "targetPackages": [
+        {
+          "packageName": "com.twitter.android",
+          "label": "X"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "tweet",
+          "label": "推文",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "record_mode",
+      "type": "ENUM",
+      "title": "记录模式",
+      "description": "阅读模式仅记录点进详情的推文；推送模式记录时间线刷到的推文",
+      "defaultValue": "READ",
+      "options": [
+        {
+          "value": "READ",
+          "label": "仅记录阅读（推荐）"
+        },
+        {
+          "value": "PUSH",
+          "label": "记录推送流"
+        }
+      ]
+    }
+  ]
+}

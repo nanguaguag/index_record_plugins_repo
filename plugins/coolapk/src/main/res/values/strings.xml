@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">酷安采集插件</string>
+    <string name="plugin_description">自动记录酷安动态、点评、图文、问答与评论</string>
+</resources>

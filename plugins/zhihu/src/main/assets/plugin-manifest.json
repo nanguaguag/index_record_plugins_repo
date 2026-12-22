@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.zhihu",
+  "name": "知乎采集插件",
+  "nameI18n": {
+    "zh": "知乎采集插件",
+    "en": "Zhihu Collector"
+  },
+  "description": "自动记录知乎 / 知乎++ 的问题、回答、文章、想法与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "zhihu",
+      "displayName": "知乎",
+      "displayNameI18n": {
+        "zh": "知乎",
+        "en": "Zhihu"
+      },
+      "brandColor": "#0084FF",
+      "defaultPackage": "com.zhihu.android",
+      "targetPackages": [
+        {
+          "packageName": "com.zhihu.android",
+          "label": "知乎"
+        },
+        {
+          "packageName": "com.github.zly2006.zhplus",
+          "label": "知乎++"
+        },
+        {
+          "packageName": "com.github.zly2006.zhplus.lite",
+          "label": "知乎++ Lite"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "question",
+          "label": "问题",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "qa_question"
+        },
+        {
+          "type": "answer",
+          "label": "回答",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "article",
+          "label": "文章",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "pin",
+          "label": "想法",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "zhimg.com",
+          "upgradeHttps": false,
+          "headers": {
+            "Referer": "https://www.zhihu.com/"
+          }
+        },
+        {
+          "hostSuffix": "zhihu.com",
+          "upgradeHttps": false,
+          "headers": {
+            "Referer": "https://www.zhihu.com/"
+          }
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

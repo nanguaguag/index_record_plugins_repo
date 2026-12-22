@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">虎扑采集插件</string>
+    <string name="plugin_description">自动记录虎扑帖子与亮评回复</string>
+</resources>

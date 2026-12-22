@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.bilibili",
+  "name": "Bilibili 采集插件",
+  "nameI18n": {
+    "zh": "Bilibili 采集插件",
+    "en": "Bilibili Collector"
+  },
+  "description": "自动记录哔哩哔哩（国内版 / 国际版）视频详情、图文动态与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "bilibili",
+      "displayName": "Bilibili",
+      "displayNameI18n": {
+        "zh": "Bilibili",
+        "en": "Bilibili"
+      },
+      "brandColor": "#FB7299",
+      "defaultPackage": "tv.danmaku.bili",
+      "targetPackages": [
+        {
+          "packageName": "tv.danmaku.bili",
+          "label": "Bilibili"
+        },
+        {
+          "packageName": "com.bilibili.app.in",
+          "label": "Bilibili 国际版"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "video",
+          "label": "视频",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "opus",
+          "label": "图文",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "hdslb.com",
+          "upgradeHttps": true,
+          "headers": {}
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

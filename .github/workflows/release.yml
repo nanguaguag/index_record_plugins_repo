@@ -1,0 +1,103 @@
+name: Release All Plugins
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Release version name (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version metadata
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            VERSION_NAME="${{ github.event.inputs.version_name }}"
+            TAG="v${VERSION_NAME}"
+          else
+            VERSION_NAME="${TAG#v}"
+          fi
+          VERSION_CODE=$(git rev-list --count HEAD)
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Decode release keystore (optional)
+        id: sign
+        run: |
+          if [ -n "${{ secrets.SIGNING_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.SIGNING_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+            echo "SIGNING_KEYSTORE_PATH=release.keystore" >> "$GITHUB_ENV"
+            echo "SIGNING_STORE_PASSWORD=${{ secrets.SIGNING_STORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+            CERT_SHA=$(keytool -list -v -keystore release.keystore -alias "${{ secrets.SIGNING_KEY_ALIAS }}" -storepass "${{ secrets.SIGNING_STORE_PASSWORD }}" | grep "SHA256:" | head -n1 | awk '{print $2}')
+            echo "cert_sha256=${CERT_SHA}" >> "$GITHUB_OUTPUT"
+          else
+            echo "cert_sha256=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests & build all release plugin APKs
+        env:
+          PLUGIN_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          PLUGIN_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          ./gradlew testDebugUnitTest assembleRelease
+
+      - name: Collect APKs and generate repository index.json
+        run: |
+          mkdir -p dist/apks
+          for dir in plugins/*; do
+            name=$(basename "$dir")
+            apk=$(find "$dir/build/outputs/apk/release" -name "*.apk" | head -n 1)
+            if [ -n "$apk" ]; then
+              cp "$apk" "dist/apks/indexrecord-plugin-${name}-${{ steps.meta.outputs.version_name }}.apk"
+            fi
+          done
+          python3 scripts/generate_repo_index.py \
+            --apk-dir dist/apks \
+            --download-base-url "https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}" \
+            --version-name "${{ steps.meta.outputs.version_name }}" \
+            --version-code "${{ steps.meta.outputs.version_code }}" \
+            --signing-cert-sha256 "${{ steps.sign.outputs.cert_sha256 }}" \
+            --output dist/index.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Index Record Plugins ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            dist/apks/*.apk
+            dist/index.json

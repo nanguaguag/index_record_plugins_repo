@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.tieba",
+  "name": "百度贴吧采集插件",
+  "nameI18n": {
+    "zh": "百度贴吧采集插件",
+    "en": "Tieba Collector"
+  },
+  "description": "自动记录百度贴吧 / Tieba Lite 的主帖、楼层与楼中楼",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "tieba",
+      "displayName": "贴吧",
+      "displayNameI18n": {
+        "zh": "贴吧",
+        "en": "Tieba"
+      },
+      "brandColor": "#4E6EF2",
+      "defaultPackage": "com.baidu.tieba",
+      "targetPackages": [
+        {
+          "packageName": "com.baidu.tieba",
+          "label": "百度贴吧"
+        },
+        {
+          "packageName": "com.huanchengfly.tieba.post",
+          "label": "Tieba Lite"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "lou",
+          "label": "主帖",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "forum_thread"
+        },
+        {
+          "type": "floor",
+          "label": "楼层",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "楼中楼",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

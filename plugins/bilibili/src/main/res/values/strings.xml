@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">Bilibili 采集插件</string>
+    <string name="plugin_description">自动记录哔哩哔哩（国内版 / 国际版）视频详情、图文动态与评论</string>
+</resources>

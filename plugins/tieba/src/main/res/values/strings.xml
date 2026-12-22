@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">百度贴吧采集插件</string>
+    <string name="plugin_description">自动记录百度贴吧 / Tieba Lite 的主帖、楼层与楼中楼</string>
+</resources>

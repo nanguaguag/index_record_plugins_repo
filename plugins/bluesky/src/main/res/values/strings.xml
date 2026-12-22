@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">Bluesky 采集插件</string>
+    <string name="plugin_description">自动记录 Bluesky 帖子与回复，支持阅读/推送模式切换</string>
+</resources>

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.piliplus",
+  "name": "PiliPlus 采集插件（实验）",
+  "nameI18n": {
+    "zh": "PiliPlus 采集插件（实验）",
+    "en": "PiliPlus Collector (Experimental)"
+  },
+  "description": "通过 arm64 原生 TLS 桥接记录 PiliPlus 视频详情与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": true,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "bilibili",
+      "displayName": "Bilibili",
+      "displayNameI18n": {
+        "zh": "Bilibili",
+        "en": "Bilibili"
+      },
+      "brandColor": "#FB7299",
+      "defaultPackage": "com.example.piliplus",
+      "targetPackages": [
+        {
+          "packageName": "com.example.piliplus",
+          "label": "PiliPlus"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "video",
+          "label": "视频",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "opus",
+          "label": "图文",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "hdslb.com",
+          "upgradeHttps": true,
+          "headers": {}
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.nga",
+  "name": "NGA 玩家社区采集插件",
+  "nameI18n": {
+    "zh": "NGA 玩家社区采集插件",
+    "en": "NGA Collector"
+  },
+  "description": "自动记录 NGA 玩家社区主帖与回复",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "nga",
+      "displayName": "NGA",
+      "displayNameI18n": {
+        "zh": "NGA",
+        "en": "NGA"
+      },
+      "brandColor": "#B4691E",
+      "defaultPackage": "gov.pianzong.androidnga",
+      "targetPackages": [
+        {
+          "packageName": "gov.pianzong.androidnga",
+          "label": "NGA"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "post",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "回复",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

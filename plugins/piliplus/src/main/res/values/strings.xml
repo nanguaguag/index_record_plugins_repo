@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">PiliPlus 采集插件（实验）</string>
+    <string name="plugin_description">通过 arm64 原生 TLS 桥接记录 PiliPlus 视频详情与评论</string>
+</resources>

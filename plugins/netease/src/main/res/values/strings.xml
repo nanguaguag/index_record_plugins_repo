@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">网易云音乐采集插件</string>
+    <string name="plugin_description">自动记录网易云音乐歌曲、歌单、专辑、播客与评论区</string>
+</resources>

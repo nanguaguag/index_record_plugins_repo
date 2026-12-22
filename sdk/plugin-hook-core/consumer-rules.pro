@@ -1,0 +1,4 @@
+-keep class * extends io.github.libxposed.api.XposedModule { *; }
+-keep class com.melonhu.indexrecord.hook.** { *; }
+-keep class com.melonhu.indexrecord.sync.** { *; }
+-keep class com.melonhu.indexrecord.diagnostics.** { *; }

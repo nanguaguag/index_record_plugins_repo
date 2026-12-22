@@ -1,0 +1,2 @@
+-keep class com.melonhu.indexrecord.plugin.api.** { *; }
+-keep class com.melonhu.indexrecord.plugin.ipc.** { *; }

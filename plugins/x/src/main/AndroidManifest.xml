@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.melonhu.indexrecord" />
+        <package android:name="com.twitter.android" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_plugin"
+        android:label="@string/plugin_name"
+        android:description="@string/plugin_description">
+
+        <service
+            android:name=".XParserService"
+            android:exported="true"
+            android:process=":parser">
+            <intent-filter>
+                <action android:name="com.melonhu.indexrecord.action.PLUGIN_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="indexrecord.plugin.protocol_version"
+                android:value="1" />
+            <meta-data
+                android:name="indexrecord.plugin.manifest"
+                android:value="plugin-manifest.json" />
+        </service>
+
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposedminversion" android:value="102" />
+        <meta-data android:name="xposeddescription" android:value="@string/plugin_description" />
+    </application>
+</manifest>

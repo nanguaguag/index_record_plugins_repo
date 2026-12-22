@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.xiaoheihe",
+  "name": "小黑盒采集插件",
+  "nameI18n": {
+    "zh": "小黑盒采集插件",
+    "en": "Xiaoheihe Collector"
+  },
+  "description": "自动记录小黑盒社区帖子与回复",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "xiaoheihe",
+      "displayName": "小黑盒",
+      "displayNameI18n": {
+        "zh": "小黑盒",
+        "en": "Xiaoheihe"
+      },
+      "brandColor": "#383C3F",
+      "defaultPackage": "com.max.xiaoheihe",
+      "targetPackages": [
+        {
+          "packageName": "com.max.xiaoheihe",
+          "label": "小黑盒"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "post",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "回复",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

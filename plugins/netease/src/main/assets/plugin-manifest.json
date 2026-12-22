@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.netease",
+  "name": "网易云音乐采集插件",
+  "nameI18n": {
+    "zh": "网易云音乐采集插件",
+    "en": "NetEase Cloud Music Collector"
+  },
+  "description": "自动记录网易云音乐歌曲、歌单、专辑、播客与评论区",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "netease",
+      "displayName": "网易云音乐",
+      "displayNameI18n": {
+        "zh": "网易云音乐",
+        "en": "NetEase Cloud Music"
+      },
+      "brandColor": "#EC4141",
+      "defaultPackage": "com.netease.cloudmusic",
+      "targetPackages": [
+        {
+          "packageName": "com.netease.cloudmusic",
+          "label": "网易云音乐"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "song",
+          "label": "歌曲",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "playlist",
+          "label": "歌单",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "album",
+          "label": "专辑",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "program",
+          "label": "播客",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "music.126.net",
+          "upgradeHttps": true,
+          "headers": {}
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

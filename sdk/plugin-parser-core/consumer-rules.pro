@@ -1,0 +1,1 @@
+-keep class * extends com.melonhu.indexrecord.plugin.parser.PluginParserService { *; }

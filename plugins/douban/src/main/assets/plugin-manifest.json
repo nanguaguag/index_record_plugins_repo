@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "com.melonhu.indexrecord.plugin.douban",
+  "name": "豆瓣采集插件",
+  "nameI18n": {
+    "zh": "豆瓣采集插件",
+    "en": "Douban Collector"
+  },
+  "description": "自动记录豆瓣条目、书影音长评、短评、日记、小组话题、广播与评论",
+  "author": "melonhu",
+  "homepage": "https://github.com/zimya/index_record_plugins",
+  "minHostVersionCode": 1,
+  "protocolVersion": 1,
+  "capabilities": {
+    "pipelineMode": "RAW_AND_PARSER",
+    "rootPullSupported": true,
+    "requiresNativeHook": false,
+    "supportsDiagnostics": true
+  },
+  "platforms": [
+    {
+      "platformId": "douban",
+      "displayName": "豆瓣",
+      "displayNameI18n": {
+        "zh": "豆瓣",
+        "en": "Douban"
+      },
+      "brandColor": "#2E963D",
+      "defaultPackage": "com.douban.frodo",
+      "targetPackages": [
+        {
+          "packageName": "com.douban.frodo",
+          "label": "豆瓣"
+        }
+      ],
+      "recordTypes": [
+        {
+          "type": "subject",
+          "label": "条目",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "subject_collection"
+        },
+        {
+          "type": "topic",
+          "label": "帖子",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "review",
+          "label": "长评",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "interest",
+          "label": "短评",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "feed",
+          "label": "动态",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "note",
+          "label": "日记",
+          "role": "PRIMARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        },
+        {
+          "type": "comment",
+          "label": "评论",
+          "role": "SECONDARY",
+          "supportsLocalReplies": true,
+          "layoutTemplate": "standard"
+        }
+      ],
+      "imageRules": [
+        {
+          "hostSuffix": "doubanio.com",
+          "upgradeHttps": false,
+          "headers": {
+            "Referer": "https://frodo.douban.com/",
+            "User-Agent": "api-client/1 com.douban.frodo/7.132.0(360) Android/36"
+          }
+        }
+      ],
+      "deepLinkSchemes": [
+        "https",
+        "http"
+      ]
+    }
+  ],
+  "settings": []
+}

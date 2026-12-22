@@ -1,0 +1,4 @@
+<resources>
+    <string name="plugin_name">知乎采集插件</string>
+    <string name="plugin_description">自动记录知乎 / 知乎++ 的问题、回答、文章、想法与评论</string>
+</resources>
