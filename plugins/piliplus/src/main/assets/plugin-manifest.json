@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.piliplus",
-  "name": "PiliPlus 采集插件（实验）",
+  "name": "PiliPlus记录插件",
   "nameI18n": {
-    "zh": "PiliPlus 采集插件（实验）",
+    "zh": "PiliPlus记录插件",
     "en": "PiliPlus Collector (Experimental)"
   },
   "description": "通过 arm64 原生 TLS 桥接记录 PiliPlus 视频详情与评论",

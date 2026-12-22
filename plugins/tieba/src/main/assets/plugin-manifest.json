@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.tieba",
-  "name": "百度贴吧采集插件",
+  "name": "贴吧记录插件",
   "nameI18n": {
-    "zh": "百度贴吧采集插件",
+    "zh": "贴吧记录插件",
     "en": "Tieba Collector"
   },
   "description": "自动记录百度贴吧 / Tieba Lite 的主帖、楼层与楼中楼",

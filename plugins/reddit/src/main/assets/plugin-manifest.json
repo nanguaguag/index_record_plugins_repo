@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.reddit",
-  "name": "Reddit 采集插件",
+  "name": "Reddit记录插件",
   "nameI18n": {
-    "zh": "Reddit 采集插件",
+    "zh": "Reddit记录插件",
     "en": "Reddit Collector"
   },
   "description": "自动记录 Reddit 帖子与回复，内置广告过滤与阅读模式支持",

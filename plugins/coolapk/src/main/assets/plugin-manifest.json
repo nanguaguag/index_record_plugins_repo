@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.coolapk",
-  "name": "酷安采集插件",
+  "name": "酷安记录插件",
   "nameI18n": {
-    "zh": "酷安采集插件",
+    "zh": "酷安记录插件",
     "en": "Coolapk Collector"
   },
   "description": "自动记录酷安动态、点评、图文、问答与评论",

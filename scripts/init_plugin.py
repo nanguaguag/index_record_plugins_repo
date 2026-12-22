@@ -92,7 +92,7 @@ dependencies {{
 """, encoding="utf-8")
 
     (mod / "src/main/res/values/strings.xml").write_text(
-        f"<resources>\n    <string name=\"plugin_name\">{display_name} 采集插件</string>\n"
+        f"<resources>\n    <string name=\"plugin_name\">{display_name}记录插件</string>\n"
         f"    <string name=\"plugin_description\">记录 {display_name} 浏览内容</string>\n</resources>\n",
         encoding="utf-8",
     )
@@ -105,7 +105,7 @@ dependencies {{
     manifest = {
         "schemaVersion": 1,
         "pluginId": plugin_id,
-        "name": f"{display_name} 采集插件",
+        "name": f"{display_name}记录插件",
         "description": f"自动记录 {display_name} 浏览内容",
         "author": "Community",
         "protocolVersion": 1,

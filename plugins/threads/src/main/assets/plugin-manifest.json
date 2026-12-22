@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.threads",
-  "name": "Threads 采集插件",
+  "name": "Threads记录插件",
   "nameI18n": {
-    "zh": "Threads 采集插件",
+    "zh": "Threads记录插件",
     "en": "Threads Collector"
   },
   "description": "自动记录 Threads 主帖与回复，支持阅读/推送模式切换",

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.bilibili",
-  "name": "Bilibili 采集插件",
+  "name": "Bilibili记录插件",
   "nameI18n": {
-    "zh": "Bilibili 采集插件",
+    "zh": "Bilibili记录插件",
     "en": "Bilibili Collector"
   },
   "description": "自动记录哔哩哔哩（国内版 / 国际版）视频详情、图文动态与评论",

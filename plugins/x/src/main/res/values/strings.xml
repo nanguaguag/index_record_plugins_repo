@@ -1,4 +1,4 @@
 <resources>
-    <string name="plugin_name">X (Twitter) 采集插件</string>
+    <string name="plugin_name">X记录插件</string>
     <string name="plugin_description">自动记录 X / Twitter 的推文与回复，支持阅读/推送模式切换</string>
 </resources>

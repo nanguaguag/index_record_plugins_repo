@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.xiaoheihe",
-  "name": "小黑盒采集插件",
+  "name": "小黑盒记录插件",
   "nameI18n": {
-    "zh": "小黑盒采集插件",
+    "zh": "小黑盒记录插件",
     "en": "Xiaoheihe Collector"
   },
   "description": "自动记录小黑盒社区帖子与回复",

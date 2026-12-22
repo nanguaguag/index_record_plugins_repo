@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.nga",
-  "name": "NGA 玩家社区采集插件",
+  "name": "NGA记录插件",
   "nameI18n": {
-    "zh": "NGA 玩家社区采集插件",
+    "zh": "NGA记录插件",
     "en": "NGA Collector"
   },
   "description": "自动记录 NGA 玩家社区主帖与回复",

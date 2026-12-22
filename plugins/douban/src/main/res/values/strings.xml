@@ -1,4 +1,4 @@
 <resources>
-    <string name="plugin_name">豆瓣采集插件</string>
+    <string name="plugin_name">豆瓣记录插件</string>
     <string name="plugin_description">自动记录豆瓣条目、书影音长评、短评、日记、小组话题、广播与评论</string>
 </resources>

@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--version-name", required=True)
     parser.add_argument("--version-code", type=int, required=True)
     parser.add_argument("--signing-cert-sha256", default="")
+    parser.add_argument("--icon-base-url", default="https://raw.githubusercontent.com/zimya/index_record_plugins/main/icons")
     parser.add_argument("--changelog", default="")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
@@ -43,6 +44,9 @@ def main():
                 continue
         manifest = json.loads(manifest_raw)
         plugin_id = manifest["pluginId"]
+        slug = plugin_id.rsplit(".", 1)[-1]
+        icon_base = args.icon_base_url.rstrip("/")
+        icon_url = f"{icon_base}/{slug}.png" if icon_base else ""
         abi = "arm64-v8a" if manifest.get("capabilities", {}).get("requiresNativeHook") else "universal"
         platforms = [p["platformId"] for p in manifest.get("platforms", [])]
         target_pkgs = [
@@ -57,7 +61,7 @@ def main():
             "summary": manifest.get("description", ""),
             "author": manifest.get("author", "melonhu"),
             "trustLevel": "OFFICIAL",
-            "iconUrl": "",
+            "iconUrl": icon_url,
             "homepageUrl": manifest.get("homepage", ""),
             "platforms": platforms,
             "targetPackages": target_pkgs,

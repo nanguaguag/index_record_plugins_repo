@@ -1,4 +1,4 @@
 <resources>
-    <string name="plugin_name">NGA 玩家社区采集插件</string>
+    <string name="plugin_name">NGA记录插件</string>
     <string name="plugin_description">自动记录 NGA 玩家社区主帖与回复</string>
 </resources>

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.bluesky",
-  "name": "Bluesky 采集插件",
+  "name": "Bluesky记录插件",
   "nameI18n": {
-    "zh": "Bluesky 采集插件",
+    "zh": "Bluesky记录插件",
     "en": "Bluesky Collector"
   },
   "description": "自动记录 Bluesky 帖子与回复，支持阅读/推送模式切换",

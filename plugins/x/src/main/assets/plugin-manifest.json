@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.x",
-  "name": "X (Twitter) 采集插件",
+  "name": "X记录插件",
   "nameI18n": {
-    "zh": "X (Twitter) 采集插件",
+    "zh": "X记录插件",
     "en": "X (Twitter) Collector"
   },
   "description": "自动记录 X / Twitter 的推文与回复，支持阅读/推送模式切换",

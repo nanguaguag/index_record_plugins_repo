@@ -1,4 +1,4 @@
 <resources>
-    <string name="plugin_name">小黑盒采集插件</string>
+    <string name="plugin_name">小黑盒记录插件</string>
     <string name="plugin_description">自动记录小黑盒社区帖子与回复</string>
 </resources>

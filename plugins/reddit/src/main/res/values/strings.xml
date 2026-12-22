@@ -1,4 +1,4 @@
 <resources>
-    <string name="plugin_name">Reddit 采集插件</string>
+    <string name="plugin_name">Reddit记录插件</string>
     <string name="plugin_description">自动记录 Reddit 帖子与回复，内置广告过滤与阅读模式支持</string>
 </resources>

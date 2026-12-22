@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.hupu",
-  "name": "虎扑采集插件",
+  "name": "虎扑记录插件",
   "nameI18n": {
-    "zh": "虎扑采集插件",
+    "zh": "虎扑记录插件",
     "en": "Hupu Collector"
   },
   "description": "自动记录虎扑帖子与亮评回复",

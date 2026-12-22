@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "pluginId": "com.melonhu.indexrecord.plugin.netease",
-  "name": "网易云音乐采集插件",
+  "name": "网易云音乐记录插件",
   "nameI18n": {
-    "zh": "网易云音乐采集插件",
+    "zh": "网易云音乐记录插件",
     "en": "NetEase Cloud Music Collector"
   },
   "description": "自动记录网易云音乐歌曲、歌单、专辑、播客与评论区",
