@@ -139,9 +139,9 @@ public final class HookCaptureClient {
             public void onReceive(Context ignored, Intent intent) {
                 if (intent == null || !ACTION_SYNC.equals(intent.getAction())) return;
                 try {
-                    Bundle extras = intent.getExtras();
-                    IBinder binder = extras == null ? null : extras.getBinder("sync_binder");
-                    if (binder != null) syncBinder = binder;
+                    // Security: never accept an arbitrary caller-supplied IBinder from an exported
+                    // broadcast, which would let third-party apps exfiltrate queued payloads.
+                    // Always sync via the host-bound HookDataProvider authority.
                     executor.submit(HookCaptureClient.this::sync);
                 } catch (Exception error) {
                     log("Cannot schedule queue sync", error);

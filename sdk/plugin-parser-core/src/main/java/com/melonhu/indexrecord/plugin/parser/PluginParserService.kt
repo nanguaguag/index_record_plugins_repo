@@ -198,7 +198,35 @@ abstract class PluginParserService : Service() {
         }
     }
 
+    private val recentResponsePfds = java.util.concurrent.ConcurrentLinkedQueue<ParcelFileDescriptor>()
+
     override fun onBind(intent: Intent?): IBinder = binder
+
+    override fun onDestroy() {
+        while (true) {
+            val pfd = recentResponsePfds.poll() ?: break
+            runCatching { pfd.close() }
+        }
+        super.onDestroy()
+    }
+
+    private fun readBoundedPfd(pfd: ParcelFileDescriptor, maxBytes: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        FileInputStream(pfd.fileDescriptor).use { input ->
+            val buf = ByteArray(16 * 1024)
+            var total = 0
+            while (true) {
+                val n = input.read(buf)
+                if (n == -1) break
+                total += n
+                if (total > maxBytes) {
+                    throw java.io.IOException("Incoming PFD payload exceeds $maxBytes bytes")
+                }
+                out.write(buf, 0, n)
+            }
+        }
+        return out.toByteArray()
+    }
 
     @Suppress("DEPRECATION")
     private fun decodeRequest(request: Bundle): Pair<ParseContext, List<RawCaptureItem>> {
@@ -218,7 +246,7 @@ abstract class PluginParserService : Service() {
                     } else {
                         pfdBundle.getParcelable(wire.pfdKey)
                     }
-                    pfd?.use { FileInputStream(it.fileDescriptor).readBytes() } ?: ByteArray(0)
+                    pfd?.use { readBoundedPfd(it, PluginProtocol.MAX_SINGLE_PAYLOAD_BYTES) } ?: ByteArray(0)
                 }
                 else -> ByteArray(0)
             }
@@ -236,6 +264,10 @@ abstract class PluginParserService : Service() {
     }
 
     private fun encodeResponse(response: PluginParseBatchResponseDto): Bundle {
+        // Reclaim older response PFDs (Binder has already dup'd previous replies during transact).
+        while (recentResponsePfds.size > 4) {
+            runCatching { recentResponsePfds.poll()?.close() }
+        }
         val json = gson.toJson(response)
         val bytes = json.toByteArray(StandardCharsets.UTF_8)
         return Bundle().apply {
@@ -249,6 +281,7 @@ abstract class PluginParserService : Service() {
                 val file = File(dir, "resp_${UUID.randomUUID()}.json")
                 file.writeBytes(bytes)
                 val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                recentResponsePfds.add(pfd)
                 putParcelable(PluginProtocol.KEY_RESPONSE_PFD, pfd)
             }
         }

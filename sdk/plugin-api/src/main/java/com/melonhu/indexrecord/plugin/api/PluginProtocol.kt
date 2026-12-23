@@ -22,7 +22,8 @@ object PluginProtocol {
     const val KEY_LSPOSED_VERSION = "lsposed_version"
     const val KEY_ACTIVE_SCOPES = "active_scopes"
 
-    const val MAX_INLINE_RESPONSE_BYTES = 256 * 1024
+    const val MAX_INLINE_RESPONSE_BYTES = 64 * 1024
+    const val MAX_SINGLE_PAYLOAD_BYTES = 16 * 1024 * 1024
 }
 
 enum class ContentFormat(val storageValue: String) {
@@ -154,6 +155,7 @@ data class StandardMetadataDto(
     val batteryCount: Long? = null,
     val score: Long? = null,
     val useScoreMetric: Boolean? = null,
+    val commentsHasNextPage: Boolean? = null,
     val ipLocation: String? = null,
     val coverUrl: String? = null,
     val images: List<String>? = null,

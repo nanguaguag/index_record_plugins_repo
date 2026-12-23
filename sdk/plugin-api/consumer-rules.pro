@@ -1,2 +1,4 @@
+-keepattributes Signature,RuntimeVisibleAnnotations,AnnotationDefault,EnclosingMethod,InnerClasses
+-keep,allowobfuscation class * extends com.google.gson.reflect.TypeToken
 -keep class com.melonhu.indexrecord.plugin.api.** { *; }
 -keep class com.melonhu.indexrecord.plugin.ipc.** { *; }
