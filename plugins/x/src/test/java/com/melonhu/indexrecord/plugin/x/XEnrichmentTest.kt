@@ -14,12 +14,16 @@ class XEnrichmentTest {
             platform = "twitter",
             recordType = "tweet",
             platformId = "twitter_tweet_12345",
-            extraMetadata = """{"like_count":10,"retweet_count":3,"bookmark_count":2}"""
+            extraMetadata = """{"like_count":10,"retweet_count":3,"bookmark_count":2,"author_headline":"@alice","title_image":"https://pbs.twimg.com/1.jpg","media_urls":["https://pbs.twimg.com/1.jpg"],"conversation_id":"99999"}"""
         )
         val dto = XParserService.enrich(tweet, PluginMetadataHelpers.parseExtraObject(tweet.extraMetadata))
         assertEquals("twitter_status_12345", dto.canonicalId)
+        assertEquals("twitter_tweet_99999", dto.rootId)
         assertEquals(MergePolicy.MERGE_EXTRA_NON_EMPTY.name, dto.mergePolicy)
         assertEquals(10L, dto.stdMetadata?.likeCount)
+        assertEquals("@alice", dto.stdMetadata?.authorHeadline)
+        assertEquals("https://pbs.twimg.com/1.jpg", dto.stdMetadata?.coverUrl)
+        assertEquals(listOf("https://pbs.twimg.com/1.jpg"), dto.stdMetadata?.images)
 
         val patches = XParserService.patchesFor(listOf(tweet))
         assertEquals(1, patches.size)

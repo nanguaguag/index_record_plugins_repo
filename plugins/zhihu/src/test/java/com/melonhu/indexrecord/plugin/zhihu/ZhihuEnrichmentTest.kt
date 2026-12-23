@@ -56,5 +56,30 @@ class ZhihuEnrichmentTest {
         assertEquals("评论", dto.stdMetadata?.replyLabel)
         assertEquals("架构师", dto.stdMetadata?.authorHeadline)
         assertEquals("如何评价插件解耦？", dto.stdMetadata?.groupTitle)
+
+        // V2 / HTML answer with blank parentId but non-blank question_id still emits ANSWER_TO_QUESTION
+        val v2Answer = UniversalRecord(
+            platform = "zhihu",
+            recordType = "answer",
+            platformId = "zhihu_answer_1000",
+            parentId = "",
+            title = "问题",
+            extraMetadata = """{"question_id":"100","voteup_count":3}"""
+        )
+        val v2Dto = ZhihuParserService.enrich(v2Answer, PluginMetadataHelpers.parseExtraObject(v2Answer.extraMetadata))
+        assertEquals(RelationKind.ANSWER_TO_QUESTION.name, v2Dto.relationKind)
+
+        // Trailing slash /feeds/ still marks auxiliary
+        val auxTrailing = UniversalRecord(
+            platform = "zhihu",
+            recordType = "question",
+            platformId = "zhihu_question_101",
+            sourceUrl = "https://api.zhihu.com/questions/101/feeds/?limit=10",
+            extraMetadata = """{"question_id":"101"}"""
+        )
+        assertEquals(
+            MergePolicy.NO_SNAPSHOT_AUXILIARY.name,
+            ZhihuParserService.enrich(auxTrailing, PluginMetadataHelpers.parseExtraObject(auxTrailing.extraMetadata)).mergePolicy
+        )
     }
 }

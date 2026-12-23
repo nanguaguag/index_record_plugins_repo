@@ -9,6 +9,7 @@ import com.melonhu.indexrecord.plugin.api.StandardMetadataDto
 import com.melonhu.indexrecord.plugin.parser.LegacyRawParserService
 import com.melonhu.indexrecord.plugin.parser.ParseContext
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optNonNegativeLong
+import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStr
 import com.melonhu.indexrecord.plugin.parser.RawCaptureItem
 
 class BlueskyParserService : LegacyRawParserService(
@@ -24,11 +25,12 @@ class BlueskyParserService : LegacyRawParserService(
 
     override fun enrichRecord(record: UniversalRecord, extra: JsonObject, ctx: ParseContext): PluginRecordDto {
         val isComment = record.recordType == "comment"
-        val relationKind = when {
-            record.parentId.isBlank() -> RelationKind.NONE
-            isComment -> RelationKind.REPLY_TO
-            else -> RelationKind.REFERENCES_CONTENT
+        val relationKind = if (isComment && record.parentId.isNotBlank()) {
+            RelationKind.REPLY_TO
+        } else {
+            RelationKind.NONE
         }
+        val rootId = extra.optStr("root_post_id")
         val likeCount = extra.optNonNegativeLong("like_count", "likeCount")
         val replyCount = extra.optNonNegativeLong("reply_count", "replyCount")
 
@@ -45,6 +47,7 @@ class BlueskyParserService : LegacyRawParserService(
         )
 
         return record.toPluginRecordDto(
+            rootId = rootId,
             relationKind = relationKind,
             mergePolicy = MergePolicy.PREFER_LONGER_BODY,
             stdMetadata = std

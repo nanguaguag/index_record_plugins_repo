@@ -74,9 +74,13 @@ class DoubanParserService : LegacyRawParserService(
             ipLocation = extra.optStr("ip_info").ifBlank { null },
             coverUrl = extra.optStr("cover_url", "title_image").ifBlank { null },
             starRating = starRating,
+            contextLabel = extra.optStr("group_name").ifBlank { null },
             previewText = if (isSubject) extra.optStr("intro", "card_subtitle").ifBlank { null } else null,
             groupTitle = if (record.recordType == "interest") {
-                subjectTitle.ifBlank { record.title.substringAfter("：").trim() }.ifBlank { null }
+                val subjectId = extra.optStr("subject_id")
+                val fromTitle = record.title.substringAfter("：", "").trim()
+                    .takeIf { it.isNotBlank() && it != subjectId && !it.all(Char::isDigit) }
+                subjectTitle.ifBlank { fromTitle.orEmpty() }.ifBlank { null }
             } else null,
             groupTypeLabel = if (record.recordType == "interest") interestLabel(subjectType) else null,
             subject = subjectMeta,
@@ -101,8 +105,26 @@ class DoubanParserService : LegacyRawParserService(
             if (id.isBlank() || title.isBlank()) continue
             val parentId = "douban_${type}_${id}"
             if (!seenTargets.add(parentId)) continue
-            val expectedTitle = "${interestLabel(type)}：$title"
-            val extraPatch = JsonObject().apply { addProperty("subject_title", title) }
+            val label = interestLabel(type)
+            val expectedTitle = "$label：$title"
+            val extraPatch = JsonObject().apply {
+                addProperty("subject_title", title)
+                add(
+                    "_std",
+                    JsonObject().apply {
+                        addProperty("group_title", title)
+                        add(
+                            "ref_target",
+                            JsonObject().apply {
+                                addProperty("recordType", "subject")
+                                addProperty("platformId", parentId)
+                                addProperty("title", title)
+                                addProperty("subtitle", label)
+                            }
+                        )
+                    }
+                )
+            }
             patches.add(
                 PluginRecordPatchDto(
                     platform = "douban",

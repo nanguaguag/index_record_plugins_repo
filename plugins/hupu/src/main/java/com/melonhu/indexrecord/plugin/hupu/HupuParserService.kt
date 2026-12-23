@@ -7,6 +7,7 @@ import com.melonhu.indexrecord.plugin.api.RelationKind
 import com.melonhu.indexrecord.plugin.api.StandardMetadataDto
 import com.melonhu.indexrecord.plugin.parser.LegacyRawParserService
 import com.melonhu.indexrecord.plugin.parser.ParseContext
+import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optLong
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optNonNegativeLong
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStr
 
@@ -17,6 +18,7 @@ class HupuParserService : LegacyRawParserService(
         val isComment = record.recordType == "comment"
         val likeCount = extra.optNonNegativeLong("lights", "light_count")
         val replyCount = extra.optNonNegativeLong("replies", "reply_count")
+        val rootId = extra.optStr("tid").takeIf { it.isNotBlank() }?.let { "hupu_post_$it" }.orEmpty()
 
         val std = StandardMetadataDto(
             likeCount = if (isComment) null else likeCount,
@@ -26,10 +28,12 @@ class HupuParserService : LegacyRawParserService(
             likeLabel = "点赞",
             replyLabel = "回复",
             ipLocation = extra.optStr("location").ifBlank { null },
-            contextLabel = extra.optStr("forum_name").ifBlank { null }
+            contextLabel = extra.optStr("forum_name").ifBlank { null },
+            floorNumber = extra.optLong("floor")
         )
 
         return record.toPluginRecordDto(
+            rootId = rootId,
             relationKind = if (isComment && record.parentId.isNotBlank()) RelationKind.REPLY_TO else RelationKind.NONE,
             stdMetadata = std
         )

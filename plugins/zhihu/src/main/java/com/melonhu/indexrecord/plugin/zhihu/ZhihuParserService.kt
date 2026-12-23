@@ -32,14 +32,15 @@ class ZhihuParserService : LegacyRawParserService(
         val isAnswer = record.recordType == "answer"
 
         val relationKind = when {
-            isAnswer && record.parentId.startsWith("zhihu_question_") -> RelationKind.ANSWER_TO_QUESTION
+            isAnswer && (record.parentId.startsWith("zhihu_question_") || extra.optStr("question_id").isNotBlank()) ->
+                RelationKind.ANSWER_TO_QUESTION
             isComment && record.parentId.isNotBlank() -> RelationKind.REPLY_TO
             else -> RelationKind.NONE
         }
 
+        val cleanSourceUrl = record.sourceUrl.substringBefore("?").trimEnd('/')
         val isAuxiliaryQuestion = isQuestion && (
-            record.sourceUrl.substringBefore("?").contains("/questions/") &&
-                record.sourceUrl.substringBefore("?").endsWith("/feeds") ||
+            (cleanSourceUrl.contains("/questions/") && cleanSourceUrl.endsWith("/feeds")) ||
                 extra.has("is_auxiliary") ||
                 extra.has("is_feed_response") ||
                 (record.content.isBlank() && record.authorId.isBlank() && record.authorName.isBlank() && extra.has("answer_refs"))
@@ -59,6 +60,7 @@ class ZhihuParserService : LegacyRawParserService(
             dislikeCount = extra.optNonNegativeLong("dislike_count"),
             replyCount = extra.optNonNegativeLong("comment_count"),
             commentReplyCount = extra.optNonNegativeLong("child_comment_count"),
+            repostCount = extra.optNonNegativeLong("repin_count"),
             favoriteCount = extra.optNonNegativeLong("favlists_count"),
             likeLabel = if (isComment) "点赞" else "赞同",
             replyLabel = if (isComment) "回复" else "评论",

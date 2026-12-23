@@ -11,6 +11,7 @@ import com.melonhu.indexrecord.plugin.parser.ParseContext
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optBool
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optNonNegativeLong
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStr
+import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStrList
 import com.melonhu.indexrecord.plugin.parser.RawCaptureItem
 
 class WeiboParserService : LegacyRawParserService(
@@ -37,6 +38,9 @@ class WeiboParserService : LegacyRawParserService(
             isComment -> RelationKind.REPLY_TO
             else -> RelationKind.REFERENCES_CONTENT
         }
+        val rootId = extra.optStr("status_id").takeIf { it.isNotBlank() }?.let {
+            if (it.startsWith("weibo_")) it else "weibo_status_$it"
+        }.orEmpty()
         val likeCount = extra.optNonNegativeLong("like_count", "likeCount")
         val replyCount = extra.optNonNegativeLong("comment_count", "commentCount")
 
@@ -49,10 +53,13 @@ class WeiboParserService : LegacyRawParserService(
             viewCount = extra.optNonNegativeLong("views_count", "viewCount"),
             likeLabel = "点赞",
             replyLabel = if (isComment) "回复" else "评论",
-            ipLocation = extra.optStr("region_name", "ip_location").ifBlank { null }
+            ipLocation = extra.optStr("region_name", "ip_location").ifBlank { null },
+            authorHeadline = extra.optStr("author_headline").ifBlank { null },
+            images = extra.optStrList("images").takeIf { it.isNotEmpty() }
         )
 
         return record.toPluginRecordDto(
+            rootId = rootId,
             relationKind = relationKind,
             mergePolicy = MergePolicy.PRESERVE_FULL_BODY,
             bodyComplete = if (!isComment) extra.optBool("full_text") else null,

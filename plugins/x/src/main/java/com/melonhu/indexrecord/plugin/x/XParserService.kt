@@ -10,6 +10,8 @@ import com.melonhu.indexrecord.plugin.api.StandardMetadataDto
 import com.melonhu.indexrecord.plugin.parser.LegacyRawParserService
 import com.melonhu.indexrecord.plugin.parser.ParseContext
 import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optNonNegativeLong
+import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStr
+import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStrList
 import com.melonhu.indexrecord.plugin.parser.RawCaptureItem
 
 class XParserService : LegacyRawParserService(
@@ -35,6 +37,8 @@ class XParserService : LegacyRawParserService(
             else -> ""
         }
         val canonicalId = rawStatusId.takeIf { it.isNotBlank() }?.let { "twitter_status_$it" }
+        val conversationId = extra.optStr("conversation_id")
+        val rootId = conversationId.takeIf { it.isNotBlank() }?.let { "twitter_tweet_$it" }.orEmpty()
         val likeCount = extra.optNonNegativeLong("like_count", "likeCount")
         val replyCount = extra.optNonNegativeLong("reply_count", "comment_count", "commentCount")
 
@@ -47,11 +51,15 @@ class XParserService : LegacyRawParserService(
             bookmarkCount = extra.optNonNegativeLong("bookmark_count", "bookmarkCount"),
             viewCount = extra.optNonNegativeLong("views_count", "viewCount"),
             likeLabel = "点赞",
-            replyLabel = "回复"
+            replyLabel = "回复",
+            authorHeadline = extra.optStr("author_headline").ifBlank { null },
+            coverUrl = extra.optStr("title_image").ifBlank { null },
+            images = extra.optStrList("media_urls").takeIf { it.isNotEmpty() }
         )
 
         return record.toPluginRecordDto(
             canonicalId = canonicalId,
+            rootId = rootId,
             relationKind = if (isComment && record.parentId.isNotBlank()) RelationKind.REPLY_TO else RelationKind.NONE,
             mergePolicy = MergePolicy.MERGE_EXTRA_NON_EMPTY,
             stdMetadata = std

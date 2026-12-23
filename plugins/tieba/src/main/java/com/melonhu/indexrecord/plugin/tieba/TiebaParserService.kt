@@ -23,8 +23,8 @@ class TiebaParserService : LegacyRawParserService(
         internal fun enrich(record: UniversalRecord, extra: JsonObject): PluginRecordDto {
         val isComment = record.recordType == "comment"
         val forumName = extra.optStr("forum_name")
-        val floorNumber = extra.optLong("floor_number")
-        val subFloorNumber = extra.optLong("sub_floor_number")
+        val floorNumber = extra.optLong("floor", "floor_number")
+        val subFloorNumber = extra.optLong("sub_floor", "sub_floor_number")
         val threadId = extra.optStr("thread_id")
         val rootId = when {
             record.recordType == "lou" -> record.platformId

@@ -45,6 +45,26 @@ class DoubanEnrichmentTest {
         assertEquals("douban_movie_1292052", patches.single().matchParentId)
         assertEquals("interest", patches.single().matchRecordType)
         assertEquals("电影短评：肖申克的救赎", patches.single().setTitle)
+        val patchExtra = PluginMetadataHelpers.parseExtraObject(patches.single().mergeExtraJson.orEmpty())
+        assertEquals("肖申克的救赎", patchExtra.get("subject_title").asString)
+        assertEquals("肖申克的救赎", patchExtra.getAsJsonObject("_std").get("group_title").asString)
+        assertEquals("douban_movie_1292052", patchExtra.getAsJsonObject("_std").getAsJsonObject("ref_target").get("platformId").asString)
+    }
+
+    @Test
+    fun interestWithoutSubjectTitleDoesNotBakeNumericSubjectIdIntoGroupTitle() {
+        val interest = UniversalRecord(
+            platform = "douban",
+            recordType = "interest",
+            platformId = "douban_interest_2",
+            parentId = "douban_movie_1292052",
+            title = "电影短评：1292052",
+            content = "好电影",
+            extraMetadata = """{"subject_id":"1292052","subject_type":"movie","star_count":4}"""
+        )
+        val dto = DoubanParserService.enrich(interest, PluginMetadataHelpers.parseExtraObject(interest.extraMetadata))
+        org.junit.Assert.assertNull(dto.stdMetadata?.groupTitle)
+        assertEquals("电影短评", dto.stdMetadata?.groupTypeLabel)
     }
 
     @Test

@@ -22,17 +22,29 @@ import com.melonhu.indexrecord.plugin.parser.PluginParserService
 import com.melonhu.indexrecord.plugin.parser.RawCaptureItem
 
 class RedditParserService : PluginParserService() {
-    private val advertisingIds = linkedSetOf<String>()
 
-    override fun prepareBatch(items: List<RawCaptureItem>, ctx: ParseContext) {
-        advertisingIds.clear()
-        for (item in items) {
-            val raw = RawData(id = item.rawId, url = item.url, json = item.payloadUtf8(), hostApp = item.hostApp, timestamp = item.timestamp)
-            advertisingIds.addAll(RedditParser.advertisingPostIds(raw))
+    override fun parseBatchItems(items: List<RawCaptureItem>, ctx: ParseContext): List<PluginItemResultDto> =
+        parseBatch(items, ctx)
+
+    override fun parseItem(item: RawCaptureItem, ctx: ParseContext): PluginItemResultDto =
+        parseItemWithAds(item, ctx, emptySet())
+
+    companion object {
+        internal fun parseBatch(items: List<RawCaptureItem>, ctx: ParseContext): List<PluginItemResultDto> {
+            // Compute advertising IDs as batch-local state for full thread safety across Binder/in-process calls.
+            val adIds = linkedSetOf<String>()
+            for (item in items) {
+                val raw = RawData(id = item.rawId, url = item.url, json = item.payloadUtf8(), hostApp = item.hostApp, timestamp = item.timestamp)
+                adIds.addAll(RedditParser.advertisingPostIds(raw))
+            }
+            return items.map { item -> parseItemWithAds(item, ctx, adIds) }
         }
-    }
 
-    override fun parseItem(item: RawCaptureItem, ctx: ParseContext): PluginItemResultDto {
+        private fun parseItemWithAds(
+        item: RawCaptureItem,
+        ctx: ParseContext,
+        advertisingIds: Set<String>
+    ): PluginItemResultDto {
         val raw = RawData(id = item.rawId, url = item.url, json = item.payloadUtf8(), hostApp = item.hostApp, timestamp = item.timestamp)
         if (!RedditParser.canHandle(item.cleanUrl, raw)) {
             return PluginItemResultDto.ignored(item.rawId, "URL not handled by RedditParser")
@@ -67,10 +79,12 @@ class RedditParserService : PluginParserService() {
         val bodyComplete = if (isPost) {
             extra.optBool("body_complete") == true || extra.optBool("media_complete") == true
         } else null
+        val isDeferredReadPost = mode == "READ" && isPost
 
         val std = StandardMetadataDto(
             score = extra.optLong("score"),
             useScoreMetric = true,
+            commentsHasNextPage = extra.optBool("comments_has_next_page"),
             replyCount = if (isComment) null else replyCount,
             commentReplyCount = if (isComment) replyCount else null,
             shareCount = extra.optNonNegativeLong("share_count"),
@@ -82,10 +96,12 @@ class RedditParserService : PluginParserService() {
         return record.toPluginRecordDto(
             rootId = postId,
             relationKind = if (isComment && record.parentId.isNotBlank()) RelationKind.REPLY_TO else RelationKind.NONE,
+            upsertOnly = isDeferredReadPost,
             mergePolicy = MergePolicy.PRESERVE_FULL_BODY,
             bodyComplete = bodyComplete,
-            visitMode = if (mode == "READ" && isPost) VisitMode.DEFERRED_CORRELATE else VisitMode.IMMEDIATE,
+            visitMode = if (isDeferredReadPost) VisitMode.DEFERRED_CORRELATE else VisitMode.IMMEDIATE,
             stdMetadata = std
         )
+        }
     }
 }

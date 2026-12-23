@@ -14,12 +14,18 @@ import com.melonhu.indexrecord.plugin.parser.PluginMetadataHelpers.optStr
 class CoolapkParserService : LegacyRawParserService(
     parser = com.melonhu.indexrecord.parser.coolapk.CoolapkParser
 ) {
-    override fun enrichRecord(record: UniversalRecord, extra: JsonObject, ctx: ParseContext): PluginRecordDto {
+    override fun enrichRecord(record: UniversalRecord, extra: JsonObject, ctx: ParseContext): PluginRecordDto =
+        enrich(record, extra)
+
+    companion object {
+        internal fun enrich(record: UniversalRecord, extra: JsonObject): PluginRecordDto {
         val isComment = record.recordType == "comment"
         val canonicalId = if (
             record.platformId.startsWith("coolapk_feed_") ||
             record.platformId.startsWith("coolapk_rating_") ||
-            record.platformId.startsWith("coolapk_article_")
+            record.platformId.startsWith("coolapk_article_") ||
+            record.platformId.startsWith("coolapk_question_") ||
+            record.platformId.startsWith("coolapk_answer_")
         ) {
             "coolapk_feed_${record.platformId.substringAfterLast('_')}"
         } else null
@@ -65,5 +71,6 @@ class CoolapkParserService : LegacyRawParserService(
             relationKind = relationKind,
             stdMetadata = std
         )
+        }
     }
 }
