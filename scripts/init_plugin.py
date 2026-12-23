@@ -6,6 +6,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SAFE_PLUGIN_ID = re.compile(r"^[a-z][a-z0-9._-]{2,63}$")
+SAFE_PKG = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
+HEX_COLOR = re.compile(r"^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+BLOCKED_PKGS = {
+    "android", "system", "com.android.systemui", "com.android.settings",
+    "com.google.android.gms", "com.melonhu.indexrecord",
+    "com.topjohnwu.magisk", "me.weishu.kernelsu", "me.bmax.apatch",
+}
 
 
 def main():
@@ -14,9 +22,15 @@ def main():
         sys.exit("Invalid short ID")
     plugin_id = input(f"Application / Plugin ID [com.melonhu.indexrecord.plugin.{plugin_slug}]: ").strip() \
         or f"com.melonhu.indexrecord.plugin.{plugin_slug}"
+    if not SAFE_PLUGIN_ID.match(plugin_id):
+        sys.exit(f"Invalid pluginId: {plugin_id}")
     display_name = input(f"Platform display name [{plugin_slug.capitalize()}]: ").strip() or plugin_slug.capitalize()
     target_pkg = input("Target Android package name (e.g. org.joinmastodon.android): ").strip()
+    if not SAFE_PKG.match(target_pkg) or target_pkg in BLOCKED_PKGS or target_pkg.startswith("com.android.providers."):
+        sys.exit(f"Invalid or blocked target package: {target_pkg}")
     brand_color = input("Brand HEX color [#4682B4]: ").strip() or "#4682B4"
+    if not HEX_COLOR.match(brand_color):
+        sys.exit(f"Invalid HEX color: {brand_color}")
 
     pascal = "".join(part.capitalize() for part in plugin_slug.split("_"))
     mod = ROOT / "plugins" / plugin_slug
@@ -35,6 +49,8 @@ def main():
     ]:
         d.mkdir(parents=True, exist_ok=True)
 
+    (mod / "proguard-rules.pro").write_text("# Plugin-specific keep rules (SDK consumer-rules.pro are applied automatically)\n", encoding="utf-8")
+
     (mod / "build.gradle.kts").write_text(f"""plugins {{
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -47,8 +63,27 @@ android {{
         applicationId = "{plugin_id}"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (System.getenv("PLUGIN_VERSION_CODE")?.toIntOrNull() ?: 1)
+        versionName = (System.getenv("PLUGIN_VERSION_NAME") ?: "0.1.0")
+    }}
+    signingConfigs {{
+        val ksPath = System.getenv("SIGNING_KEYSTORE_PATH")
+        if (!ksPath.isNullOrBlank()) {{
+            create("release") {{
+                storeFile = rootProject.file(ksPath)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: ""
+            }}
+        }}
+    }}
+    buildTypes {{
+        release {{
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let {{ signingConfig = it }}
+        }}
     }}
     compileOptions {{
         sourceCompatibility = JavaVersion.VERSION_17
@@ -62,6 +97,7 @@ dependencies {{
     implementation(project(":sdk:plugin-hook-core"))
     implementation(project(":sdk:plugin-parser-core"))
     testImplementation(project(":sdk:plugin-testing"))
+    testImplementation("org.json:json:20240303")
 }}
 """, encoding="utf-8")
 
@@ -85,6 +121,7 @@ dependencies {{
             <meta-data android:name="indexrecord.plugin.manifest" android:value="plugin-manifest.json" />
         </service>
         <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="@string/plugin_description" />
         <meta-data android:name="xposedminversion" android:value="102" />
     </application>
 </manifest>
@@ -105,13 +142,22 @@ dependencies {{
         "schemaVersion": 1,
         "pluginId": plugin_id,
         "name": f"{display_name}记录插件",
+        "nameI18n": {"zh": f"{display_name}记录插件", "en": f"{display_name} Record Plugin"},
         "description": f"自动记录 {display_name} 浏览内容",
         "author": "Community",
+        "homepage": "",
+        "minHostVersionCode": 1,
         "protocolVersion": 1,
-        "capabilities": {"pipelineMode": "RAW_AND_PARSER", "rootPullSupported": True},
+        "capabilities": {
+            "pipelineMode": "RAW_AND_PARSER",
+            "rootPullSupported": True,
+            "requiresNativeHook": False,
+            "supportsDiagnostics": True,
+        },
         "platforms": [{
             "platformId": plugin_slug,
             "displayName": display_name,
+            "displayNameI18n": {"zh": display_name, "en": display_name},
             "brandColor": brand_color,
             "defaultPackage": target_pkg,
             "targetPackages": [{"packageName": target_pkg, "label": display_name}],

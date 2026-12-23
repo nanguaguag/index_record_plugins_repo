@@ -19,6 +19,20 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def detect_apk_abi(zf: zipfile.ZipFile, manifest: dict) -> str:
+    abis = sorted({
+        parts[1]
+        for name in zf.namelist()
+        for parts in [name.split("/")]
+        if len(parts) >= 3 and parts[0] == "lib" and parts[2].endswith(".so")
+    })
+    if len(abis) == 1:
+        return abis[0]
+    if len(abis) > 1:
+        return "universal"
+    return "arm64-v8a" if manifest.get("capabilities", {}).get("requiresNativeHook") else "universal"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apk-dir", required=True, help="Directory containing collected plugin APKs")
@@ -27,11 +41,14 @@ def main():
     parser.add_argument("--version-code", type=int, required=True)
     parser.add_argument("--signing-cert-sha256", default="")
     parser.add_argument("--icon-base-url", default="https://raw.githubusercontent.com/nanguaguag/index_record_plugins_repo/main/icons")
+    parser.add_argument("--icons-dir", default="icons", help="Local icons directory to verify icon presence")
+    parser.add_argument("--trust-level", default="OFFICIAL", choices=["OFFICIAL", "COMMUNITY", "VERIFIED"])
     parser.add_argument("--changelog", default="")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
     apk_dir = Path(args.apk_dir)
+    icons_dir = Path(args.icons_dir)
     base_url = args.download_base_url.rstrip("/")
     now_ms = int(time.time() * 1000)
 
@@ -42,12 +59,13 @@ def main():
                 manifest_raw = zf.read("assets/plugin-manifest.json").decode("utf-8")
             except KeyError:
                 continue
-        manifest = json.loads(manifest_raw)
+            manifest = json.loads(manifest_raw)
+            abi = detect_apk_abi(zf, manifest)
         plugin_id = manifest["pluginId"]
         slug = plugin_id.rsplit(".", 1)[-1]
         icon_base = args.icon_base_url.rstrip("/")
-        icon_url = f"{icon_base}/{slug}.png" if icon_base else ""
-        abi = "arm64-v8a" if manifest.get("capabilities", {}).get("requiresNativeHook") else "universal"
+        has_local_icon = (icons_dir / f"{slug}.png").is_file() if icons_dir.exists() else True
+        icon_url = f"{icon_base}/{slug}.png" if (icon_base and has_local_icon) else ""
         platforms = [p["platformId"] for p in manifest.get("platforms", [])]
         target_pkgs = [
             t["packageName"]
@@ -60,7 +78,7 @@ def main():
             "nameI18n": manifest.get("nameI18n", {}),
             "summary": manifest.get("description", ""),
             "author": manifest.get("author", "melonhu"),
-            "trustLevel": "OFFICIAL",
+            "trustLevel": args.trust_level,
             "iconUrl": icon_url,
             "homepageUrl": manifest.get("homepage", ""),
             "platforms": platforms,

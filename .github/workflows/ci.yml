@@ -33,13 +33,15 @@ jobs:
       - name: Assemble all 15 plugin debug APKs
         run: ./gradlew assembleDebug
 
-      - name: Audit APKs for forbidden permissions (zero INTERNET policy)
+      - name: Audit APKs for forbidden permissions (zero sensitive permissions policy)
         run: |
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
           for apk in plugins/*/build/outputs/apk/debug/*.apk; do
             echo "Auditing $apk"
-            if "$AAPT2" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
-              echo "::error::Plugin APK $apk unexpectedly declares INTERNET permission!"
+            PERMS=$("$AAPT2" dump permissions "$apk" | grep "^uses-permission:" || true)
+            if [ -n "$PERMS" ]; then
+              echo "::error::Plugin APK $apk unexpectedly declares permissions:"
+              echo "$PERMS"
               exit 1
             fi
           done
