@@ -1,17 +1,25 @@
 package com.melonhu.indexrecord.plugin.parser
 
+import com.google.gson.JsonObject
 import com.melonhu.indexrecord.data.model.RawData
 import com.melonhu.indexrecord.data.model.UniversalRecord
 import com.melonhu.indexrecord.parser.ParseResult
 import com.melonhu.indexrecord.parser.RawDataParser
+import com.melonhu.indexrecord.plugin.api.MergePolicy
 import com.melonhu.indexrecord.plugin.api.PluginDiagnosticDto
 import com.melonhu.indexrecord.plugin.api.PluginItemResultDto
 import com.melonhu.indexrecord.plugin.api.PluginReadVisitDto
 import com.melonhu.indexrecord.plugin.api.PluginRecordDto
+import com.melonhu.indexrecord.plugin.api.PluginRecordPatchDto
+import com.melonhu.indexrecord.plugin.api.RelationKind
+import com.melonhu.indexrecord.plugin.api.StandardMetadataDto
+import com.melonhu.indexrecord.plugin.api.VisitMode
 import java.util.Base64
 
 /**
  * Convenience base class wrapping a migrated RawDataParser into PluginParserService.
+ * Subclasses override [enrichRecord] and [buildPatches] to emit declarative `_std` metadata,
+ * graph relations, merge policies, and back-fill patches.
  */
 abstract class LegacyRawParserService(
     private val parser: RawDataParser,
@@ -19,6 +27,12 @@ abstract class LegacyRawParserService(
 ) : PluginParserService() {
 
     open fun shouldProcess(item: RawCaptureItem, ctx: ParseContext): Boolean = true
+
+    open fun enrichRecord(record: UniversalRecord, extra: JsonObject, ctx: ParseContext): PluginRecordDto =
+        record.toPluginRecordDto()
+
+    open fun buildPatches(records: List<UniversalRecord>, ctx: ParseContext): List<PluginRecordPatchDto> =
+        emptyList()
 
     override fun parseItem(item: RawCaptureItem, ctx: ParseContext): PluginItemResultDto {
         if (!shouldProcess(item, ctx)) {
@@ -41,18 +55,31 @@ abstract class LegacyRawParserService(
         if (!parser.canHandle(item.cleanUrl, raw)) {
             return PluginItemResultDto.ignored(item.rawId, "URL not handled by parser")
         }
-        return toItemResultDto(item.rawId, parser.parseResult(raw, item.cleanUrl))
+        return toItemResultDto(
+            rawId = item.rawId,
+            result = parser.parseResult(raw, item.cleanUrl),
+            recordMapper = { rec -> enrichRecord(rec, PluginMetadataHelpers.parseExtraObject(rec.extraMetadata), ctx) },
+            patchBuilder = { recs -> buildPatches(recs, ctx) }
+        )
     }
 
     companion object {
         fun UniversalRecord.toPluginRecordDto(
             upsertOnly: Boolean = false,
-            readVisitKey: String? = null
+            readVisitKey: String? = null,
+            canonicalId: String? = null,
+            rootId: String = "",
+            relationKind: RelationKind = RelationKind.NONE,
+            mergePolicy: MergePolicy = MergePolicy.DEFAULT,
+            bodyComplete: Boolean? = null,
+            visitMode: VisitMode = VisitMode.IMMEDIATE,
+            stdMetadata: StandardMetadataDto? = null
         ): PluginRecordDto = PluginRecordDto(
             platform = platform,
             recordType = recordType,
             sourceApp = sourceApp,
             platformId = platformId,
+            canonicalId = canonicalId,
             title = title,
             content = content,
             contentFormat = contentFormat,
@@ -61,21 +88,30 @@ abstract class LegacyRawParserService(
             authorAvatar = authorAvatar,
             sourceUrl = sourceUrl,
             parentId = parentId,
+            rootId = rootId,
+            relationKind = relationKind.name,
             publishTime = publishTime,
             captureTime = captureTime,
             readVisitKey = readVisitKey,
             upsertOnly = upsertOnly,
-            extraMetadataJson = extraMetadata
+            mergePolicy = mergePolicy.name,
+            bodyComplete = bodyComplete,
+            visitMode = visitMode.name,
+            extraMetadataJson = extraMetadata,
+            stdMetadata = stdMetadata
         )
 
         fun toItemResultDto(
             rawId: Long,
             result: ParseResult,
-            readVisits: List<PluginReadVisitDto> = emptyList()
+            readVisits: List<PluginReadVisitDto> = emptyList(),
+            recordMapper: (UniversalRecord) -> PluginRecordDto = { it.toPluginRecordDto() },
+            patchBuilder: (List<UniversalRecord>) -> List<PluginRecordPatchDto> = { emptyList() }
         ): PluginItemResultDto = when (result) {
             is ParseResult.Success -> PluginItemResultDto.success(
                 rawId = rawId,
-                records = result.records.map { it.toPluginRecordDto() },
+                records = result.records.map(recordMapper),
+                patches = patchBuilder(result.records),
                 readVisits = readVisits
             )
             is ParseResult.Ignored -> PluginItemResultDto.ignored(rawId, result.reason)
@@ -84,9 +120,11 @@ abstract class LegacyRawParserService(
                 status = "FAILURE",
                 diagnostics = result.diagnostics.map { PluginDiagnosticDto(it.stage, it.message) }
             )
-            is ParseResult.Partial -> PluginItemResultDto.partial(
+            is ParseResult.Partial -> PluginItemResultDto(
                 rawId = rawId,
-                records = result.records.map { it.toPluginRecordDto() },
+                status = "PARTIAL",
+                records = result.records.map(recordMapper),
+                patches = patchBuilder(result.records),
                 diagnostics = result.diagnostics.map { PluginDiagnosticDto(it.stage, it.message) },
                 readVisits = readVisits
             )

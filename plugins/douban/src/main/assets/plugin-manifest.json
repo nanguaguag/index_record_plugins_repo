@@ -27,6 +27,20 @@
       },
       "brandColor": "#2E963D",
       "defaultPackage": "com.douban.frodo",
+      "relatedFilterTabs": [
+        {
+          "recordType": "interest",
+          "label": "短评"
+        },
+        {
+          "recordType": "review",
+          "label": "长评"
+        },
+        {
+          "recordType": "topic",
+          "label": "讨论"
+        }
+      ],
       "targetPackages": [
         {
           "packageName": "com.douban.frodo",
@@ -60,7 +74,8 @@
           "label": "短评",
           "role": "PRIMARY",
           "supportsLocalReplies": true,
-          "layoutTemplate": "standard"
+          "layoutTemplate": "standard",
+          "homeGroupKind": "COLLECTION_ITEMS"
         },
         {
           "type": "feed",

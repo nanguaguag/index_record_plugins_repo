@@ -60,7 +60,7 @@
           "label": "问题",
           "role": "PRIMARY",
           "supportsLocalReplies": true,
-          "layoutTemplate": "qa_question"
+          "layoutTemplate": "standard"
         },
         {
           "type": "answer",

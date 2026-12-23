@@ -54,7 +54,8 @@
           "label": "回答",
           "role": "PRIMARY",
           "supportsLocalReplies": true,
-          "layoutTemplate": "standard"
+          "layoutTemplate": "standard",
+          "homeGroupKind": "ANSWERS"
         },
         {
           "type": "article",

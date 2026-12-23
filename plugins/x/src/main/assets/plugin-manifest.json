@@ -26,6 +26,8 @@
         "en": "X"
       },
       "brandColor": "#111111",
+      "badgeBgColor": "#000000",
+      "badgeTextColor": "#FFFFFF",
       "defaultPackage": "com.twitter.android",
       "targetPackages": [
         {

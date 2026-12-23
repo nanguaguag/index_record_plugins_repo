@@ -50,14 +50,14 @@
           "label": "楼层",
           "role": "SECONDARY",
           "supportsLocalReplies": true,
-          "layoutTemplate": "standard"
+          "layoutTemplate": "forum_thread"
         },
         {
           "type": "comment",
           "label": "楼中楼",
           "role": "SECONDARY",
           "supportsLocalReplies": true,
-          "layoutTemplate": "standard"
+          "layoutTemplate": "forum_thread"
         }
       ],
       "imageRules": [],
